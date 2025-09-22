@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TaskMall</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: Arial, sans-serif; background-color: #f5f5f5; color: #333; }
+    header { background-color: #1e3a8a; color: white; padding: 1rem; text-align: center; }
+    nav a { color: white; margin: 0 1rem; text-decoration: none; font-weight: bold; }
+    nav a:hover { text-decoration: underline; }
+    .container { width: 90%; max-width: 1200px; margin: 2rem auto; }
+    .btn { background-color: #1e3a8a; color: white; padding: 0.5rem 1rem; border: none; border-radius: 5px; cursor: pointer; }
+    .btn:hover { background-color: #3b82f6; }
+    .task-card { background-color: white; padding: 1rem; margin-bottom: 1rem; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); transition: 0.3s; }
+    .task-card:hover { transform: translateY(-3px); }
+    .profile-info, .leaderboard, form { background-color: white; padding: 1rem; border-radius: 8px; margin-bottom: 1rem; }
+    .leaderboard li { padding: 0.5rem 0; border-bottom: 1px solid #ddd; }
+    form input { width: 100%; padding: 0.5rem; margin-bottom: 1rem; border-radius: 5px; border: 1px solid #ccc; }
+    #message { margin-top: 1rem; color: green; font-weight: bold; }
+    @media (max-width: 768px) { nav a { display: block; margin: 0.5rem 0; } }
+    html { scroll-behavior: smooth; }
+</style>
+</head>
+<body>
+
+<header>
+    <h1>TaskMall</h1>
+    <nav>
+        <a href="#home">Home</a>
+        <a href="#tasks">Tasks</a>
+        <a href="#profile">Profile</a>
+        <a href="#leaderboard">Leaderboard</a>
+        <a href="#withdraw">Withdraw</a>
+        <a href="#login">Login/Register</a>
+    </nav>
+</header>
+
+<div class="container" id="home">
+    <h2>Welcome to TaskMall</h2>
+    <p>Complete tasks and earn USDT, KPay, or Wave Money!</p>
+</div>
+
+<div class="container" id="tasks">
+    <h2>Available Tasks</h2>
+    <div class="task-card">
+        <h3>Task 1: Click and Complete</h3>
+        <p>Earnings: 10 USDT</p>
+        <button class="btn" onclick="completeTask(this, 10)">Claim Task</button>
+    </div>
+    <div class="task-card">
+        <h3>Task 2: Survey</h3>
+        <p>Earnings: 15 USDT</p>
+        <button class="btn" onclick="completeTask(this, 15)">Claim Task</button>
+    </div>
+</div>
+
+<div class="container" id="profile">
+    <h2>Your Profile</h2>
+    <div class="profile-info">
+        <p>Name: John Doe</p>
+        <p>Balance: <span id="balance">0</span> USDT</p>
+        <p>Completed Tasks: <span id="completed-tasks">0</span></p>
+        <h3>Task History:</h3>
+        <ul id="task-history"></ul>
+    </div>
+</div>
+
+<div class="container" id="leaderboard">
+    <h2>Leaderboard</h2>
+    <ul class="leaderboard" id="leaderboard-list">
+        <li>1. Alice - 100 USDT</li>
+        <li>2. Bob - 80 USDT</li>
+        <li>3. Charlie - 60 USDT</li>
+    </ul>
+</div>
+
+<div class="container" id="withdraw">
+    <h2>Withdraw Earnings</h2>
+    <form onsubmit="withdraw(event)">
+        <input type="text" id="wallet" placeholder="USDT/KPay/Wave Money Address" required>
+        <input type="number" id="amount" placeholder="Amount" required>
+        <button class="btn" type="submit">Request Withdrawal</button>
+    </form>
+    <p id="message"></p>
+</div>
+
+<div class="container" id="login">
+    <h2>Login / Register</h2>
+    <form onsubmit="login(event)">
+        <input type="text" placeholder="Username or Email" required>
+        <input type="password" placeholder="Password" required>
+        <button class="btn" type="submit">Login</button>
+    </form>
+    <form onsubmit="register(event)">
+        <input type="text" placeholder="Full Name" required>
+        <input type="email" placeholder="Email" required>
+        <input type="password" placeholder="Password" required>
+        <button class="btn" type="submit">Register</button>
+    </form>
+</div>
+
+<script>
+let balance = 0;
+let completedTasks = 0;
+
+function completeTask(button, earnings) {
+    balance += earnings;
+    completedTasks += 1;
+    document.getElementById('balance').innerText = balance;
+    document.getElementById('completed-tasks').innerText = completedTasks;
+
+    // Update task history
+    const taskHistory = document.getElementById('task-history');
+    const li = document.createElement('li');
+    li.textContent = button.parentElement.querySelector('h3').innerText + ' - ' + earnings + ' USDT';
+    taskHistory.appendChild(li);
+
+    button.disabled = true;
+    button.innerText = 'Completed';
+
+    // Update leaderboard
+    updateLeaderboard();
+
+    showMessage('Task completed! You earned ' + earnings + ' USDT.');
+}
+
+function updateLeaderboard() {
+    const leaderboard = document.getElementById('leaderboard-list');
+    let userItem = leaderboard.querySelector('li.user');
+    if(!userItem) {
+        userItem = document.createElement('li');
+        userItem.classList.add('user');
+        leaderboard.insertBefore(userItem, leaderboard.firstChild);
+    }
+    userItem.textContent = 'You - ' + balance + ' USDT';
+}
+
+function withdraw(event) {
+    event.preventDefault();
+    const amount = parseFloat(document.getElementById('amount').value);
+    const wallet = document.getElementById('wallet').value;
+    if(amount > 0 && amount <= balance && wallet) {
+        balance -= amount;
+        document.getElementById('balance').innerText = balance;
+        showMessage('Withdrawal request of ' + amount + ' submitted to ' + wallet + '.');
+    } else {
+        showMessage('Invalid withdrawal request.', true);
+    }
+}
+
+function login(event) {
+    event.preventDefault();
+    showMessage('Login successful! (Mockup)');
+}
+
+function register(event) {
+    event.preventDefault();
+    showMessage('Registration successful! (Mockup)');
+}
+
+function showMessage(msg, isError=false) {
+    const messageEl = document.getElementById('message');
+    messageEl.style.color = isError ? 'red' : 'green';
+    messageEl.textContent = msg;
+    setTimeout(()=>{ messageEl.textContent = ''; }, 3000);
+}
+</script>
+
+</body>
+</html>
